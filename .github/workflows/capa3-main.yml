@@ -17,4 +17,4 @@ jobs:
     name: Validar y ejecutar
     uses: ./.github/workflows/capa2-validaciones.yml
     with:
-      python-version: "3.12"
+      python-version: "3.08"
