@@ -1,12 +1,13 @@
 # CAPA 3 - Disparador
-# Se ejecuta con cada cambio (push) en la rama main y define los parámetros
+# Se ejecuta con cada cambio (push) en la rama master y define los parámetros
 # del flujo, como la versión de Python. Delega todo a la Capa 2.
-name: "Capa 3 - CI rama main"
+name: "CI rama master"
 
 on:
   push:
-    branches:
-      - main
+     branches: [ "master" ]
+  pull_request:
+    branches: [ "master" ]
 
 permissions:
   contents: read
