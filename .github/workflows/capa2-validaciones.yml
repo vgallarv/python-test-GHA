@@ -1,0 +1,48 @@
+# CAPA 2 - Validaciones
+# Recibe los parámetros de la Capa 3 y los valida. Si alguna validación falla,
+# el flujo se detiene y la Capa 1 no se ejecuta.
+name: "Capa 2 - Validaciones"
+
+on:
+  workflow_call:
+    inputs:
+      python-version:
+        description: "Versión de Python solicitada por la Capa 3"
+        required: true
+        type: string
+
+env:
+  VERSION_PERMITIDA: "3.12"
+
+jobs:
+  validar:
+    name: Validar parámetros
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v5
+
+      - name: Validar versión de Python
+        env:
+          PYTHON_VERSION: ${{ inputs.python-version }}
+        run: |
+          if [ "$PYTHON_VERSION" != "$VERSION_PERMITIDA" ]; then
+            echo "::error::Versión de Python no permitida: '$PYTHON_VERSION'. Solo se admite $VERSION_PERMITIDA."
+            exit 1
+          fi
+          echo "Versión de Python válida: $PYTHON_VERSION"
+
+      - name: Validar archivo de dependencias
+        run: |
+          if [ ! -f requirements-dev.txt ]; then
+            echo "::error::No se encontró requirements-dev.txt en la raíz del repositorio."
+            exit 1
+          fi
+          echo "requirements-dev.txt encontrado."
+
+  ejecutar:
+    name: Instalar y ejecutar
+    needs: validar
+    uses: ./.github/workflows/capa1-setup.yml
+    with:
+      python-version: ${{ inputs.python-version }}

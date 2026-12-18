@@ -1,0 +1,4 @@
+# Dependencias de desarrollo (pruebas y lint)
+# Instalar con: python -m pip install -r requirements-dev.txt
+pytest>=8.0,<9.0
+ruff>=0.5,<1.0
