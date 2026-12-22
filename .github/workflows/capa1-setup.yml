@@ -10,6 +10,10 @@ on:
         description: "Versión de Python a instalar"
         required: true
         type: string
+      requirements-file:
+        description: "Nombre del archivo de dependencias a instalar"
+        required: true
+        type: string
 
 jobs:
   build:
@@ -19,17 +23,27 @@ jobs:
       - name: Descargar código
         uses: actions/checkout@v5
 
+      - name: Validar versión de Python
+        env:
+          PYTHON_VERSION: ${{ inputs.python-version }}
+        run: bash bash/Val_PythonVersion.sh "$PYTHON_VERSION"
+
+      - name: Validar archivo de dependencias
+        env:
+          REQUIREMENTS_FILE: ${{ inputs.requirements-file }}
+        run: bash bash/Val_Requirements.sh "$REQUIREMENTS_FILE"
+
       - name: Instalar Python ${{ inputs.python-version }}
         uses: actions/setup-python@v6
         with:
           python-version: ${{ inputs.python-version }}
           cache: pip
-          cache-dependency-path: requirements-dev.txt
+          cache-dependency-path: ${{ inputs.requirements-file }}
 
       - name: Instalar dependencias
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r requirements-dev.txt
+          python -m pip install -r "${{ inputs.requirements-file }}"
 
       - name: Lint (ruff)
         run: ruff check .

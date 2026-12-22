@@ -8,37 +8,36 @@ on:
     inputs:
       python-version:
         description: "Versión de Python solicitada por la Capa 3"
-        required: true
+        required: false
+        default: "3.12"
+        type: string
+      requirements-file:
+        description: "Nombre del archivo de dependencias definido por la Capa 3"
+        required: false
+        default: "requirements.txt"
         type: string
 
-env:
-  VERSION_PERMITIDA: "3.12"
+permissions:
+  contents: read
 
 jobs:
   validar:
     name: Validar parámetros
     runs-on: ubuntu-latest
     steps:
-      - name: Descargar código
-        uses: actions/checkout@v5
-
-      - name: Validar versión de Python
+      # No se descarga el código: la Capa 1 lo hace. Aquí solo se valida el formato
+      # del nombre del archivo, porque es un valor que luego se usa en la shell.
+      - name: Validar formato del archivo de dependencias
         env:
-          PYTHON_VERSION: ${{ inputs.python-version }}
+          REQUIREMENTS_FILE: ${{ inputs.requirements-file }}
         run: |
-          if [ "$PYTHON_VERSION" != "$VERSION_PERMITIDA" ]; then
-            echo "::error::Versión de Python no permitida: '$PYTHON_VERSION'. Solo se admite $VERSION_PERMITIDA."
+          patron='^[A-Za-z0-9._-]+\.txt$'
+          if [[ "$REQUIREMENTS_FILE" =~ $patron ]]; then
+            echo "Nombre de archivo válido: $REQUIREMENTS_FILE"
+          else
+            echo "::error::Nombre de archivo no válido: '$REQUIREMENTS_FILE'. Solo se admiten nombres con letras, números, '.', '_' o '-', terminados en .txt."
             exit 1
           fi
-          echo "Versión de Python válida: $PYTHON_VERSION"
-
-      - name: Validar archivo de dependencias
-        run: |
-          if [ ! -f requirements-dev.txt ]; then
-            echo "::error::No se encontró requirements-dev.txt en la raíz del repositorio."
-            exit 1
-          fi
-          echo "requirements-dev.txt encontrado."
 
   ejecutar:
     name: Instalar y ejecutar
@@ -46,3 +45,4 @@ jobs:
     uses: ./.github/workflows/capa1-setup.yml
     with:
       python-version: ${{ inputs.python-version }}
+      requirements-file: ${{ inputs.requirements-file }}

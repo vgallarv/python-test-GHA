@@ -18,3 +18,4 @@ jobs:
     uses: ./.github/workflows/capa2-validaciones.yml
     with:
       python-version: "3.12"
+      requirements-file: "requirements.txt"
